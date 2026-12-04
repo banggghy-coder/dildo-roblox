@@ -1,4 +1,113 @@
--- DILDO HUB v6.4 | Полная сборка для GitHub
+-- DILDO WRAPPER | Запускает твой файл с GitHub и создает для него панель
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- ============ СОЗДАЕМ GUI, ЧТОБЫ ТВОЙ КОД НЕ ПАДАЛ ============
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "DildoMonster"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = (gethui and gethui()) or game:GetService("CoreGui")
+
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 300, 0, 200)
+Main.Position = UDim2.new(0.5, -150, 0.5, -100)
+Main.BackgroundColor3 = Color3.fromRGB(18, 18, 26)
+Main.BorderSizePixel = 0
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 10)
+
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.BackgroundTransparency = 1
+Title.Text = "👹 MONSTER HUB"
+Title.TextColor3 = Color3.fromRGB(255, 100, 100)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 14
+
+-- Создаем фейковые tabPages и addToggle, чтобы твой код работал
+local tabPages = { ["Fun"] = Instance.new("Frame", Main) }
+tabPages["Fun"].Size = UDim2.new(1, -20, 1, -40)
+tabPages["Fun"].Position = UDim2.new(0, 10, 0, 35)
+tabPages["Fun"].BackgroundTransparency = 1
+Instance.new("UIListLayout", tabPages["Fun"]).Padding = UDim.new(0, 6)
+
+local function addToggle(parent, text, default, callback)
+    local row = Instance.new("Frame", parent)
+    row.Size = UDim2.new(1, 0, 0, 40)
+    row.BackgroundColor3 = Color3.fromRGB(28, 28, 40)
+    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
+    local lbl = Instance.new("TextLabel", row)
+    lbl.Size = UDim2.new(0.7, 0, 1, 0)
+    lbl.Position = UDim2.new(0, 12, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = text
+    lbl.TextColor3 = Color3.fromRGB(220, 220, 240)
+    lbl.Font = Enum.Font.GothamMedium
+    lbl.TextSize = 13
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    local btn = Instance.new("TextButton", row)
+    btn.Size = UDim2.new(0, 50, 0, 26)
+    btn.Position = UDim2.new(1, -62, 0, 7)
+    btn.BackgroundColor3 = default and Color3.fromRGB(40, 160, 80) or Color3.fromRGB(60, 60, 80)
+    btn.Text = default and "ON" or "OFF"
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 12
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    local state = default
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        btn.Text = state and "ON" or "OFF"
+        btn.BackgroundColor3 = state and Color3.fromRGB(40, 160, 80) or Color3.fromRGB(60, 60, 80)
+        if callback then callback(state) end
+    end)
+    return row
+end
+
+local function addButton(parent, text, callback)
+    local btn = Instance.new("TextButton", parent)
+    btn.Size = UDim2.new(1, 0, 0, 36)
+    btn.BackgroundColor3 = Color3.fromRGB(50, 40, 70)
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 13
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+-- Функция getHRP, которую ищет твой код
+local function getHRP()
+    local c = LocalPlayer.Character
+    if not c then return nil end
+    return c:FindFirstChild("HumanoidRootPart")
+end
+
+-- ============ ЗАГРУЖАЕМ И ЗАПУСКАЕМ ТВОЙ КОД ============
+local url = "https://raw.githubusercontent.com/banggghy-coder/dildo-roblox/refs/heads/main/verty"
+local ok, code = pcall(function() return game:HttpGet(url) end)
+
+if not ok then
+    warn("[dildo] Не удалось скачать файл с GitHub")
+    return
+end
+
+local fn, err = loadstring(code)
+if not fn then
+    warn("[dildo] Ошибка в твоём коде: " .. err)
+    return
+end
+
+-- Запускаем в защищенном режиме, чтобы ошибки не крашили игру
+local success, result = pcall(fn)
+if not success then
+    warn("[dildo] Ошибка при выполнении: " .. tostring(result))
+else
+    print("[dildo] Твой Monster Mode успешно загружен!")
+end-- DILDO HUB v6.4 | Полная сборка для GitHub
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
