@@ -1,5 +1,5 @@
 --[[
-    ДИЛДО v20 — ADMIN CODE FIX
+    ДИЛДО v20 — ADMIN CODE FIX + INFINITE JUMP
     Код "zxcvbnm1" вводится во вкладке "Set". Появляется вкладка "Admin".
     ofx | absolute minecraft
 --]]
@@ -137,6 +137,12 @@ local function applyMovement()
     local c=LP.Character; if not c then return end
     local hum=getHum()
     if hum then hum.WalkSpeed=Cfg.Speed; hum.JumpPower=Cfg.Jump; if Cfg.GodMode then hum.Health=hum.MaxHealth end end
+
+    -- БЕСКОНЕЧНЫЙ ПРЫЖОК
+    if Cfg.InfiniteJump and hum then
+        hum:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+
     if Cfg.NoClip then for _,p in ipairs(c:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide=false end end end
     if Cfg.Fly then local hrp=getHRP(); if hrp then
         local dir=Vector3.new()
@@ -208,10 +214,10 @@ local function startCheat()
     local main=Instance.new("Frame"); main.Size=UDim2.new(0,380,0,500); main.Position=UDim2.new(0,20,0,20); main.BackgroundColor3=Color3.fromRGB(20,20,26); main.BorderSizePixel=0; main.ClipsDescendants=true; main.Active=true; main.Parent=gui; Instance.new("UICorner",main).CornerRadius=UDim.new(0,8)
     local title=Instance.new("TextLabel"); title.Size=UDim2.new(1,0,0,30); title.BackgroundColor3=Color3.fromRGB(45,45,55); title.TextColor3=Color3.fromRGB(0,255,120); title.Text="ДИЛДО v20 | ofx"; title.Font=Enum.Font.GothamBold; title.TextSize=14; title.ZIndex=5; title.Parent=main; Instance.new("UICorner",title).CornerRadius=UDim.new(0,8)
     local closeBtn=Instance.new("TextButton"); closeBtn.Size=UDim2.new(0,28,0,28); closeBtn.Position=UDim2.new(1,-32,0,1); closeBtn.BackgroundColor3=Color3.fromRGB(150,40,40); closeBtn.TextColor3=Color3.new(1,1,1); closeBtn.Text="X"; closeBtn.Font=Enum.Font.GothamBold; closeBtn.ZIndex=10; closeBtn.Parent=title; Instance.new("UICorner",closeBtn).CornerRadius=UDim.new(0,5); closeBtn.MouseButton1Click:Connect(function() main.Visible=false end)
-    
+
     local tabBar=Instance.new("Frame"); tabBar.Size=UDim2.new(1,0,0,36); tabBar.Position=UDim2.new(0,0,0,30); tabBar.BackgroundColor3=Color3.fromRGB(30,30,38); tabBar.BorderSizePixel=0; tabBar.ZIndex=6; tabBar.Parent=main
     local pageFrame=Instance.new("Frame"); pageFrame.Size=UDim2.new(1,0,1,-66); pageFrame.Position=UDim2.new(0,0,0,66); pageFrame.BackgroundColor3=Color3.fromRGB(18,18,24); pageFrame.BorderSizePixel=0; pageFrame.ZIndex=1; pageFrame.Parent=main
-    
+
     local tabs={}; local tabNames={"Main","Combat","Arrest","Farm","TP","Visual","Set","Miya","New","Admin"}; local count=#tabNames
     local function showTab(name)
         for n,f in pairs(tabs) do f.Visible=(n==name) end
@@ -224,11 +230,11 @@ local function startCheat()
     end
     for i,name in ipairs(tabNames) do
         local b=Instance.new("TextButton"); b.Name=name; b.Size=UDim2.new(1/count,0,1,0); b.Position=UDim2.new((i-1)/count,0,0,0); b.BackgroundColor3=Color3.fromRGB(42,42,52); b.TextColor3=Color3.fromRGB(180,180,180); b.Text=name; b.Font=Enum.Font.GothamBold; b.TextSize=9; b.BorderSizePixel=0; b.ZIndex=7; b.Parent=tabBar
-        if name == "Admin" then b.Visible = false end -- Скрываем кнопку админа
+        if name == "Admin" then b.Visible = false end
         b.MouseButton1Click:Connect(function() showTab(name) end)
         local page=Instance.new("ScrollingFrame"); page.Size=UDim2.new(1,-10,1,-10); page.Position=UDim2.new(0,5,0,5); page.BackgroundTransparency=1; page.BorderSizePixel=0; page.ScrollBarThickness=4; page.ScrollBarImageColor3=Color3.fromRGB(0,130,65); page.CanvasSize=UDim2.new(0,0,0,800); page.ZIndex=2; page.Parent=pageFrame; tabs[name]=page
     end
-    
+
     local function addToggle(page,text,key,y)
         local b=Instance.new("TextButton"); b.Size=UDim2.new(1,-10,0,28); b.Position=UDim2.new(0,0,0,y); b.BackgroundColor3=Cfg[key] and Color3.fromRGB(0,120,60) or Color3.fromRGB(55,55,65); b.TextColor3=Color3.new(1,1,1); b.Text=text..": "..(Cfg[key] and "ON" or "OFF"); b.Font=Enum.Font.Gotham; b.TextSize=11; b.ZIndex=3; b.Parent=page; Instance.new("UICorner",b).CornerRadius=UDim.new(0,5)
         b.MouseButton1Click:Connect(function() Cfg[key]=not Cfg[key]; b.Text=text..": "..(Cfg[key] and "ON" or "OFF"); b.BackgroundColor3=Cfg[key] and Color3.fromRGB(0,120,60) or Color3.fromRGB(55,55,65) end); return b
@@ -237,24 +243,23 @@ local function startCheat()
         local box=Instance.new("TextBox"); box.Size=UDim2.new(1,-10,0,28); box.Position=UDim2.new(0,0,0,y); box.BackgroundColor3=Color3.fromRGB(40,40,48); box.TextColor3=Color3.new(1,1,1); box.Text=text..": "..tostring(Cfg[key]); box.Font=Enum.Font.Gotham; box.TextSize=11; box.ZIndex=3; box.Parent=page; Instance.new("UICorner",box).CornerRadius=UDim.new(0,5)
         box.FocusLost:Connect(function() if numeric then local n=tonumber(box.Text:match("[%d%.]+")); if n then Cfg[key]=n end else Cfg[key]=box.Text end; box.Text=text..": "..tostring(Cfg[key]) end); return box
     end
-    
+
     addToggle(tabs.Main,"ESP","ESP",5); addToggle(tabs.Main,"God Mode","GodMode",45); addToggle(tabs.Main,"Anti-Arrest","AntiArrest",85); addToggle(tabs.Main,"Anti-AFK","AntiAFK",125)
     addToggle(tabs.Combat,"Aimbot","Aimbot",5); addToggle(tabs.Combat,"Автоудар","AutoAttack",45); addBox(tabs.Combat,"FOV","FOV",85,true); addBox(tabs.Combat,"Smooth","Smooth",125,true); addBox(tabs.Combat,"Радиус","CircleRadius",165,true); addBox(tabs.Combat,"Скорость","CircleSpeed",205,true)
     addToggle(tabs.Arrest,"Авто-арест (полиция)","AutoArrest",5)
     addToggle(tabs.Farm,"Auto Pickup","AutoPickup",5); addToggle(tabs.Farm,"Auto Rob","AutoRob",45); addToggle(tabs.Farm,"Auto Escape","AutoEscape",85); addToggle(tabs.Farm,"Auto Cash","AutoCash",125); addToggle(tabs.Farm,"Auto Key","AutoKey",165)
-    
+
     local tpBox=Instance.new("TextBox"); tpBox.Size=UDim2.new(1,-10,0,28); tpBox.Position=UDim2.new(0,0,0,5); tpBox.BackgroundColor3=Color3.fromRGB(40,40,48); tpBox.TextColor3=Color3.new(1,1,1); tpBox.PlaceholderText="ник игрока"; tpBox.Text=""; tpBox.Font=Enum.Font.Gotham; tpBox.TextSize=12; tpBox.ZIndex=3; tpBox.Parent=tabs.TP; Instance.new("UICorner",tpBox).CornerRadius=UDim.new(0,5)
     local tpBtn=Instance.new("TextButton"); tpBtn.Size=UDim2.new(1,-10,0,28); tpBtn.Position=UDim2.new(0,0,0,45); tpBtn.BackgroundColor3=Color3.fromRGB(0,85,145); tpBtn.TextColor3=Color3.new(1,1,1); tpBtn.Text="Телепорт к игроку"; tpBtn.Font=Enum.Font.Gotham; tpBtn.TextSize=12; tpBtn.ZIndex=3; tpBtn.Parent=tabs.TP; Instance.new("UICorner",tpBtn).CornerRadius=UDim.new(0,5)
     tpBtn.MouseButton1Click:Connect(function() local p=Players:FindFirstChild(tpBox.Text); local hrp=getHRP(); if p and p.Character and p.Character:FindFirstChild("HumanoidRootPart") and hrp then hrp.CFrame=p.Character.HumanoidRootPart.CFrame+Vector3.new(3,0,3) end end)
-    
+
     addToggle(tabs.Visual,"ESP Box","ESPBox",5); addToggle(tabs.Visual,"ESP Name","ESPName",45); addToggle(tabs.Visual,"ESP Health","ESPHealth",85)
-    
-    -- НАСТРОЙКИ (Set) - сюда встроено поле для кода Админа
+
     addToggle(tabs.Set,"NoClip","NoClip",5); addBox(tabs.Set,"Speed","Speed",45,true); addBox(tabs.Set,"Jump","Jump",85,true); addToggle(tabs.Set,"Fly","Fly",125); addBox(tabs.Set,"Fly Speed","FlySpeed",165,true); addToggle(tabs.Set,"Infinite Jump","InfiniteJump",205); addToggle(tabs.Set,"Бесконечные патроны","InfAmmo",245)
-    
+
     local codeBox = Instance.new("TextBox"); codeBox.Size = UDim2.new(1,-10,0,28); codeBox.Position = UDim2.new(0,0,0,285); codeBox.BackgroundColor3 = Color3.fromRGB(40,40,48); codeBox.TextColor3 = Color3.new(1,1,1); codeBox.PlaceholderText = "Введи код админа..."; codeBox.Text = ""; codeBox.Font = Enum.Font.Code; codeBox.TextSize = 12; codeBox.ZIndex = 3; codeBox.Parent = tabs.Set; Instance.new("UICorner",codeBox).CornerRadius = UDim.new(0,5)
     local codeBtn = Instance.new("TextButton"); codeBtn.Size = UDim2.new(1,-10,0,28); codeBtn.Position = UDim2.new(0,0,0,325); codeBtn.BackgroundColor3 = Color3.fromRGB(0,85,145); codeBtn.TextColor3 = Color3.new(1,1,1); codeBtn.Text = "Войти как админ"; codeBtn.Font = Enum.Font.Gotham; codeBtn.TextSize = 12; codeBtn.ZIndex = 3; codeBtn.Parent = tabs.Set; Instance.new("UICorner",codeBtn).CornerRadius = UDim.new(0,5)
-    
+
     codeBtn.MouseButton1Click:Connect(function()
         if codeBox.Text == "zxcvbnm1" then
             Cfg.Admin = true
@@ -265,7 +270,6 @@ local function startCheat()
         end
     end)
 
-    -- АДМИН (скрыт, наполняется когда ввели код)
     local adminKick = Instance.new("TextButton"); adminKick.Size = UDim2.new(1,-10,0,28); adminKick.Position = UDim2.new(0,0,0,5); adminKick.BackgroundColor3 = Color3.fromRGB(150,40,40); adminKick.TextColor3 = Color3.new(1,1,1); adminKick.Text = "Кикнуть всех"; adminKick.Font = Enum.Font.Gotham; adminKick.TextSize = 12; adminKick.ZIndex = 3; adminKick.Parent = tabs.Admin; Instance.new("UICorner",adminKick).CornerRadius = UDim.new(0,5)
     adminKick.MouseButton1Click:Connect(function() if Cfg.Admin then for _, p in ipairs(Players:GetPlayers()) do if p ~= LP then p:Kick("Admin") end end end end)
     addToggle(tabs.Admin, "God Mode (Admin)", "GodMode", 45)
